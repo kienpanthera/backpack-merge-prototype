@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Overgeared Hero: Backpack Merge RPG</title>
+<title>Overgeared Hero: Backpack Merge RPG (HD)</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#07050b;color:#eee;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;
@@ -50,16 +50,20 @@ html,body{margin:0;height:100%;background:#07050b;color:#eee;font-family:"Segoe 
   text-shadow:0 0 10px #000,0 2px 3px #000;opacity:0;pointer-events:none;z-index:9}
 
 /* ---------- BOTTOM ---------- */
+#arena.shake{animation:shake .32s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes shake{10%,90%{transform:translate3d(-2px,-1px,0)}20%,80%{transform:translate3d(3px,2px,0)}30%,50%,70%{transform:translate3d(-4px,1px,0)}40%,60%{transform:translate3d(4px,-2px,0)}}
 #bottom{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:4px 8px;min-height:0;
-  background:linear-gradient(#1a1226,#0f0a16)}
-#info{height:20px;font-size:12px;color:#cdb;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#gridWrap{padding:5px;background:#2b1d10;border:2px solid #8a5a22;border-radius:8px;box-shadow:inset 0 0 12px #000}
+  background:radial-gradient(ellipse at top,#221632 0%,#0e0915 100%)}
+#info{height:22px;line-height:22px;font-size:12px;font-weight:700;color:#f3d8a5;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-shadow:0 1px 3px #000}
+#gridWrap{position:relative;padding:8px;background:linear-gradient(135deg,#321c10,#1e1008);border:3px solid #9e642d;border-radius:12px;box-shadow:0 6px 20px #000000cc,inset 0 0 16px #000;outline:1px solid #45240c}
+#gridWrap:before{content:"";position:absolute;left:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#cca152;box-shadow:0 0 3px #000,calc(100% - 13px) 0 #cca152,0 calc(100% - 13px) #cca152,calc(100% - 13px) calc(100% - 13px) #cca152}
 #grid{position:relative;display:grid;grid-template-columns:repeat(4,var(--cell));grid-template-rows:repeat(5,var(--cell));
-  width:calc(var(--cell)*4);height:calc(var(--cell)*5)}
-.slot{border:1px solid #b9954f;background:#3a2c1c;margin:0;box-shadow:inset 0 0 0 1px #00000066;transition:background .08s}
-.slot.ok{background:rgba(60,230,100,.55);border-color:#7dff9a}
-.slot.bad{background:rgba(240,50,50,.55);border-color:#ff8080}
-.slot.merge{background:rgba(255,215,60,.6);border-color:#fff2a0}
+  width:calc(var(--cell)*4);height:calc(var(--cell)*5);border-radius:6px;overflow:hidden;background:#150c06}
+.slot{border:1px solid #573a1d;background:radial-gradient(circle,#28180e,#190d07);margin:0;box-shadow:inset 0 0 6px #000000b3;transition:background .08s,border-color .08s}
+.slot.ok{background:rgba(46,204,113,.4);border-color:#2ecc71;box-shadow:inset 0 0 10px #2ecc7188}
+.slot.bad{background:rgba(231,76,60,.4);border-color:#e74c3c;box-shadow:inset 0 0 10px #e74c3c88}
+.slot.merge{background:rgba(241,196,15,.5);border-color:#f1c40f;box-shadow:inset 0 0 12px #f1c40f99;animation:slotPulse .4s infinite alternate}
+@keyframes slotPulse{from{filter:brightness(1)}to{filter:brightness(1.4)}}
 #itemLayer{position:absolute;inset:0;pointer-events:none}
 .item{position:absolute;border-radius:7px;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:grab;touch-action:none;
   background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 35%,#1a1420),#1a1420);border:2px solid var(--tc);
@@ -105,7 +109,7 @@ html,body{margin:0;height:100%;background:#07050b;color:#eee;font-family:"Segoe 
       <div class="nm" id="heroNm">Anh Hùng Lv.1</div>
       <div class="hpbar" id="heroHp"><i></i></div>
       <div class="hptxt" id="heroHpTxt"></div>
-      <div class="sprite" id="hero"><span class="bob">🤺</span></div>
+      <div class="sprite" id="hero"><div class="bob" id="heroBob"></div></div>
     </div>
     <div class="fighter" id="monWrap">
       <div class="nm" id="monNm"></div>
@@ -192,6 +196,7 @@ function newGame(){
      hero:{hp:100,max:100,t:0,heal:0,healAcc:0},mon:null,phase:"spawn",timer:.6,stats:{atk:4,def:0,hp:80,crit:5,heal:0}};
   stashItem(mk("sword",1)); stashItem(mk("shield",1));
   recalc(true); G.hero.hp=G.hero.max;
+  $("#heroBob").innerHTML=heroSVG();
   renderAll(); updateWaveUI(); updateGold(); setInfo("Kéo Kiếm và Khiên vào Ba Lô để tăng sức mạnh!");
   $("#overlay").style.display="none";
 }
@@ -244,13 +249,137 @@ function layout(){
   CELL=Math.max(34,CELL);
   game.style.setProperty("--cell",CELL+"px"); game.style.setProperty("--s",SS+"px");
 }
+/* ================= PROCEDURAL SVGS ================= */
+function heroSVG(){
+  return '<svg width="78" height="88" viewBox="0 0 78 88" style="overflow:visible;filter:drop-shadow(0 4px 8px #000a)">' +
+    '<path d="M22 36 Q8 58 12 80 Q24 74 34 76 Q28 55 34 36 Z" fill="#b91c1c"/>' +
+    '<rect x="23" y="34" width="26" height="28" rx="6" fill="#475569" stroke="#1e293b" stroke-width="2"/>' +
+    '<path d="M25 36 L36 48 L47 36 L45 58 L27 58 Z" fill="#64748b"/>' +
+    '<rect x="33" y="44" width="6" height="12" fill="#ffd35a"/>' +
+    '<ellipse cx="36" cy="22" rx="16" ry="17" fill="#334155" stroke="#1e293b" stroke-width="2"/>' +
+    '<path d="M24 19 L48 19 L44 26 L28 26 Z" fill="#0f172a"/>' +
+    '<rect x="27" y="21" width="18" height="3" rx="1.5" fill="#38bdf8" style="filter:drop-shadow(0 0 4px #38bdf8)"/>' +
+    '<path d="M20 18 Q12 10 14 3 Q20 8 23 15 Z" fill="#cca152"/>' +
+    '<path d="M52 18 Q60 10 58 3 Q52 8 49 15 Z" fill="#cca152"/>' +
+    '<path d="M34 5 Q36 -3 43 -5 Q39 6 37 10 Z" fill="#ef4444"/>' +
+    '<g transform="translate(52,22) rotate(24)">' +
+      '<rect x="-3" y="0" width="7" height="46" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>' +
+      '<line x1="0.5" y1="2" x2="0.5" y2="42" stroke="#38bdf8" stroke-width="1.8"/>' +
+      '<rect x="-8" y="42" width="17" height="4" rx="2" fill="#eab308"/>' +
+      '<rect x="-2" y="46" width="5" height="9" rx="1" fill="#78350f"/>' +
+      '<circle cx="0.5" cy="56" r="3" fill="#eab308"/>' +
+    '</g>' +
+  '</svg>';
+}
+
+function monsterSVG(d){
+  if(d.boss){
+    return '<svg width="110" height="100" viewBox="0 0 110 100" style="overflow:visible;filter:drop-shadow(0 6px 14px #ff000066)">' +
+      '<path d="M50 45 Q20 10 0 25 Q15 50 45 60 Z" fill="#7f1d1d" stroke="#450a0a" stroke-width="2"/>' +
+      '<path d="M60 45 Q90 10 110 25 Q95 50 65 60 Z" fill="#7f1d1d" stroke="#450a0a" stroke-width="2"/>' +
+      '<path d="M35 50 Q55 35 75 50 Q80 80 55 90 Q30 80 35 50 Z" fill="#b91c1c" stroke="#450a0a" stroke-width="2"/>' +
+      '<path d="M44 55 Q55 48 66 55 Q68 78 55 84 Q42 78 44 55 Z" fill="#f59e0b"/>' +
+      '<circle cx="55" cy="32" r="16" fill="#991b1b" stroke="#450a0a" stroke-width="2"/>' +
+      '<path d="M42 22 Q30 5 35 0 Q45 10 46 20 Z" fill="#1e293b"/>' +
+      '<path d="M68 22 Q80 5 75 0 Q65 10 64 20 Z" fill="#1e293b"/>' +
+      '<circle cx="49" cy="30" r="2.5" fill="#facc15" style="filter:drop-shadow(0 0 3px #facc15)"/>' +
+      '<circle cx="61" cy="30" r="2.5" fill="#facc15" style="filter:drop-shadow(0 0 3px #facc15)"/>' +
+    '</svg>';
+  }
+  if(d.mini){
+    return '<svg width="90" height="85" viewBox="0 0 90 85" style="filter:drop-shadow(0 4px 10px #000a)">' +
+      '<rect x="22" y="32" width="46" height="40" rx="8" fill="#15803d" stroke="#14532d" stroke-width="2"/>' +
+      '<rect x="28" y="42" width="34" height="20" fill="#854d0e"/>' +
+      '<circle cx="45" cy="24" rx="18" ry="16" fill="#16a34a" stroke="#14532d" stroke-width="2"/>' +
+      '<path d="M30 16 Q18 8 20 0 Q32 4 33 14 Z" fill="#fef08a"/>' +
+      '<path d="M60 16 Q72 8 70 0 Q58 4 57 14 Z" fill="#fef08a"/>' +
+      '<circle cx="38" cy="22" r="2" fill="#ef4444"/> <circle cx="52" cy="22" r="2" fill="#ef4444"/>' +
+      '<path d="M40 32 L42 26 L44 32 Z" fill="#fff"/> <path d="M46 32 L48 26 L50 32 Z" fill="#fff"/>' +
+      '<g transform="translate(68,30) rotate(-20)">' +
+        '<rect x="-2" y="0" width="5" height="38" fill="#78350f"/>' +
+        '<circle cx="0.5" cy="6" r="10" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>' +
+      '</g>' +
+    '</svg>';
+  }
+  if(d.n && (d.n.includes("Xương")||d.n.includes("Skeleton"))){
+    return '<svg width="70" height="75" viewBox="0 0 70 75" style="filter:drop-shadow(0 3px 6px #000)">' +
+      '<ellipse cx="35" cy="20" rx="14" ry="13" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>' +
+      '<rect x="28" y="27" width="14" height="7" rx="2" fill="#cbd5e1"/>' +
+      '<circle cx="30" cy="18" r="3" fill="#dc2626" style="filter:drop-shadow(0 0 4px #dc2626)"/>' +
+      '<circle cx="40" cy="18" r="3" fill="#dc2626" style="filter:drop-shadow(0 0 4px #dc2626)"/>' +
+      '<line x1="35" y1="34" x2="35" y2="60" stroke="#cbd5e1" stroke-width="3"/>' +
+      '<line x1="24" y1="40" x2="46" y2="40" stroke="#cbd5e1" stroke-width="2.5"/>' +
+      '<line x1="25" y1="47" x2="45" y2="47" stroke="#cbd5e1" stroke-width="2.5"/>' +
+    '</svg>';
+  }
+  return '<svg width="68" height="65" viewBox="0 0 68 65" style="filter:drop-shadow(0 4px 8px #10b98166)">' +
+    '<path d="M14 46 C10 30 20 12 34 10 C48 12 58 30 54 46 C52 56 16 56 14 46 Z" fill="#10b981" stroke="#059669" stroke-width="2"/>' +
+    '<ellipse cx="28" cy="22" rx="4" ry="7" fill="#6ee7b7" opacity=".6" transform="rotate(-18 28 22)"/>' +
+    '<circle cx="28" cy="34" r="3.5" fill="#064e3b"/><circle cx="27" cy="33" r="1.2" fill="#fff"/>' +
+    '<circle cx="40" cy="34" r="3.5" fill="#064e3b"/><circle cx="39" cy="33" r="1.2" fill="#fff"/>' +
+    '<ellipse cx="34" cy="42" rx="4" ry="2" fill="#047857"/>' +
+  '</svg>';
+}
+
+function itemSVG(type, tier, w, h){
+  const sw=Math.round(w), sh=Math.round(h);
+  if(type==="sword"){
+    return '<svg width="' + sw + '" height="' + sh + '" viewBox="0 0 36 72" style="overflow:visible">' +
+      '<path d="M18 6 L23 18 L22 52 L14 52 L13 18 Z" fill="' + (tier===1?'#94a3b8':tier===2?'#60a5fa':tier===3?'#fef08a':'#f97316') + '" stroke="#334155" stroke-width="1.2"/>' +
+      '<line x1="18" y1="8" x2="18" y2="50" stroke="' + (tier===3?'#fff':tier===4?'#fef08a':'#e2e8f0') + '" stroke-width="1.5"/>' +
+      '<rect x="6" y="52" width="24" height="5" rx="2" fill="' + (tier>=3?'#eab308':'#64748b') + '" stroke="#1e293b" stroke-width="1"/>' +
+      (tier>=2 ? '<circle cx="18" cy="54.5" r="2.5" fill="' + (tier===4?'#ef4444':'#38bdf8') + '"/>' : '') +
+      '<rect x="16" y="57" width="4" height="9" rx="1" fill="#78350f"/>' +
+      '<circle cx="18" cy="68" r="3" fill="' + (tier>=3?'#eab308':'#475569') + '"/>' +
+    '</svg>';
+  }
+  if(type==="shield"){
+    return '<svg width="' + sw + '" height="' + sh + '" viewBox="0 0 36 60">' +
+      '<path d="M8 8 Q18 4 28 8 Q30 35 18 54 Q6 35 8 8 Z" fill="' + (tier===1?'#b45309':tier===2?'#475569':'#7e22ce') + '" stroke="#1e293b" stroke-width="2"/>' +
+      '<path d="M12 12 Q18 9 24 12 Q25 32 18 46 Q11 32 12 12 Z" fill="' + (tier===1?'#d97706':tier===2?'#64748b':'#9333ea') + '"/>' +
+      (tier>=2 ? '<circle cx="18" cy="24" r="5" fill="#facc15" stroke="#713f12" stroke-width="1"/>' : '') +
+      (tier===3 ? '<path d="M13 36 L18 30 L23 36 Z" fill="#facc15"/>' : '') +
+    '</svg>';
+  }
+  if(type==="armor"){
+    return '<svg width="' + sw + '" height="' + sh + '" viewBox="0 0 60 60">' +
+      '<ellipse cx="14" cy="16" rx="8" ry="6" fill="#64748b" stroke="#334155" stroke-width="1.5"/>' +
+      '<ellipse cx="46" cy="16" rx="8" ry="6" fill="#64748b" stroke="#334155" stroke-width="1.5"/>' +
+      '<path d="M18 12 Q30 8 42 12 L44 48 Q30 54 16 48 Z" fill="' + (tier===1?'#b45309':tier===2?'#475569':'#ca8a04') + '" stroke="#1e293b" stroke-width="2"/>' +
+      '<path d="M22 18 Q30 14 38 18 L39 42 Q30 46 21 42 Z" fill="' + (tier===1?'#d97706':tier===2?'#64748b':'#eab308') + '"/>' +
+      '<rect x="18" y="44" width="24" height="4" fill="#78350f"/>' +
+      '<circle cx="30" cy="46" r="3" fill="#facc15"/>' +
+    '</svg>';
+  }
+  if(type==="gem"){
+    return '<svg width="' + sw + '" height="' + sh + '" viewBox="0 0 36 36">' +
+      '<path d="M18 4 L30 14 L18 32 L6 14 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.5" style="filter:drop-shadow(0 0 6px #ef4444)"/>' +
+      '<path d="M18 4 L24 14 L18 28 L12 14 Z" fill="#f87171"/>' +
+      '<circle cx="18" cy="14" r="2" fill="#fff" opacity=".8"/>' +
+    '</svg>';
+  }
+  if(type==="potion"){
+    return '<svg width="' + sw + '" height="' + sh + '" viewBox="0 0 36 36">' +
+      '<rect x="15" y="4" width="6" height="4" rx="1" fill="#b45309"/>' +
+      '<rect x="16" y="8" width="4" height="4" fill="#94a3b8"/>' +
+      '<circle cx="18" cy="22" r="11" fill="rgba(255,255,255,0.15)" stroke="#64748b" stroke-width="1.5"/>' +
+      '<circle cx="18" cy="23" r="9" fill="#10b981"/>' +
+      '<circle cx="15" cy="22" r="1.5" fill="#fff" opacity=".7"/>' +
+      '<circle cx="21" cy="25" r="1.2" fill="#fff" opacity=".5"/>' +
+    '</svg>';
+  }
+  return "";
+}
+
 function itemEl(it,px){
   const d=document.createElement("div"),T=TYPES[it.type];
   d.className="item"+(G.boosted&&G.boosted.has(it.id)?" boosted":""); d.dataset.id=it.id;
   d.style.setProperty("--tc",TIERCOL[it.tier]);
-  d.style.width=it.w()*px-4+"px"; d.style.height=it.h()*px-4+"px";
-  const ic=document.createElement("span"); ic.className="ic"; ic.textContent=T.icon;
-  ic.style.fontSize=Math.min(it.w()*px,it.h()*px)*.62+"px"; d.appendChild(ic);
+  const iw=it.w()*px-4, ih=it.h()*px-4;
+  d.style.width=iw+"px"; d.style.height=ih+"px";
+  const ic=document.createElement("span"); ic.className="ic";
+  ic.innerHTML=itemSVG(it.type,it.tier,iw*.78,ih*.78);
+  d.appendChild(ic);
   const tb=document.createElement("span"); tb.className="tb"; tb.textContent="T"+it.tier; d.appendChild(tb);
   return d;
 }
@@ -328,16 +457,23 @@ function spawnMonster(){
   G.mon={d,hp:max,max,atk,t:0,period:d.boss?1.6:d.mini?1.5:1.35,gold:25+w*12};
   $("#monNm").textContent=d.n+(d.boss?"  👑 BOSS":d.mini?"  ⭐ MINI-BOSS":"");
   $("#monNm").style.color=d.boss?"#ff6b6b":d.mini?"#ffb347":"#fff";
-  $("#monBob").textContent=d.e; monEl.style.fontSize=(d.boss?96:d.mini?76:58)+"px";
+  $("#monBob").innerHTML=monsterSVG(d);
   monEl.animate([{transform:"translateX(80px) scale(.5)",opacity:0},{transform:"translateX(0) scale(1)",opacity:1}],{duration:420,easing:"ease-out"});
   $("#monHp").style.visibility="visible"; updateMonBar();
   G.phase="fight"; G.hero.t=0;
   if(d.boss||d.mini)banner(d.boss?"⚠ BOSS: "+d.n+" ⚠":"⭐ MINI-BOSS: "+d.n,1800);
 }
 function heroAttack(){
-  const m=G.mon,s=G.stats; let dmg=s.atk*(.9+Math.random()*.2); const crit=Math.random()*100<s.crit; if(crit)dmg*=2; dmg=Math.max(1,Math.round(dmg));
+  const m=G.mon,s=G.stats; let dmg=s.atk*(.9+Math.random()*.2); const crit=Math.random()*100<s.crit; if(crit)dmg*=2.2; dmg=Math.max(1,Math.round(dmg));
   lunge(heroEl,1); SFX.slash(); slashFx(monEl);
-  setTimeout(()=>{ if(G.mon!==m)return; flash(monEl); floatText((crit?"💥":"")+dmg,monEl,crit?"#ffd35a":"#fff",crit); },160);
+  setTimeout(()=>{
+    if(G.mon!==m)return;
+    flash(monEl);
+    arena.classList.add("shake"); setTimeout(()=>arena.classList.remove("shake"), 280);
+    const r=monEl.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    particles(cx, cy, crit?"#ffd35a":"#8fe3ff", crit?22:12);
+    floatText((crit?"💥CRIT! ":"")+dmg, monEl, crit?"#ffd35a":"#fff", crit);
+  },160);
   m.hp-=dmg; updateMonBar();
   if(m.hp<=0)killMonster();
 }
@@ -432,8 +568,15 @@ function endDrag(){
   if(t.k==="merge"){
     const tel=document.querySelector(`.item[data-id="${t.target.id}"]`), r=(tel||d.el).getBoundingClientRect();
     const cx=r.left+r.width/2, cy=r.top+r.height/2;
-    removeItem(it); t.target.tier++; SFX.merge(); particles(cx,cy,TIERCOL[t.target.tier],22);
-    setInfo("✨ Ghép thành "+itemName(t.target)+" (T"+t.target.tier+")!");
+    removeItem(it); t.target.tier++;
+    // Blacksmith Strike Juiciness
+    arena.classList.add("shake"); setTimeout(()=>arena.classList.remove("shake"), 300);
+    // Metallic KENGGG chime
+    [1046, 1318, 1567, 2093].forEach((f,i)=>tone(f, .4, "triangle", .2, i*.05));
+    tone(260, .25, "sawtooth", .15);
+    particles(cx,cy,TIERCOL[t.target.tier],30);
+    particles(cx,cy,"#ffffff",15);
+    setInfo("🔨 TÔI LUYỆN! Ghép thành "+itemName(t.target)+" (T"+t.target.tier+")!");
   }else if(t.k==="place"){
     if(it.loc==="stash")G.stash[it.slot]=null; else G.grid.splice(G.grid.indexOf(it),1);
     it.loc="grid"; it.x=t.gx; it.y=t.gy; G.grid.push(it); SFX.drop();

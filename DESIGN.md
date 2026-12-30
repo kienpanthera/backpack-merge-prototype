@@ -1,75 +1,78 @@
-# TÀI LIỆU THIẾT KẾ & ĐẶC TẢ KỸ THUẬT: BACKPACK MERGE RPG PROTOTYPE
-Dự án: Overgeared Backpack Merge RPG (Bản Prototype độc lập)
-Nền tảng: Web Mobile HTML5 / Canvas / JavaScript (Chạy mượt cả trên PC & Mobile Touch)
+# ĐẶC TẢ KỸ THUẬT: ĐẠI TU ĐỒ HỌA, HIỆU ỨNG & GAME FEEL (OVERGEARED HERO PROTOTYPE)
+
+## 1. MỤC TIÊU CỐT LÕI (CORE OBJECTIVE)
+Chuyển đổi toàn bộ đồ họa và cảm giác chơi (Game Feel / Juiciness) sang chuẩn phong cách trò chơi Overgeared Hero:
+- Từng frame hoạt ảnh đều có sức sống (alive & dynamic).
+- Đồ họa sprite procedural chi tiết, mang phong cách thợ rèn / dark fantasy RPG cao cấp.
+- Cảm giác va đập (Hit impact) có trọng lượng, rung màn hình (screen shake), khựng hình khi chém trúng (hit stop).
+- Cảm giác kéo thả, hợp nhất (Merge) bùng nổ như đập búa vào đe rèn kim loại trong lò lửa.
 
 ---
 
-## 1. MỤC TIÊU & TỔNG QUAN GAMEPLAY
-Bản prototype tập trung kiểm chứng trải nghiệm cốt lõi của thể loại **Inventory Management + Merge + Auto-Battler**:
-1. Người chơi có một **Balo (Backpack)** có kích thước ô giới hạn ($4 \times 5$ hoặc $5 \times 5$).
-2. Các trang bị có hình dạng hình học khác nhau ($1 \times 1$, $1 \times 2$, $2 \times 2$).
-3. Kéo thả 2 trang bị cùng loại & cùng Tier để **Merge** lên trang bị cấp cao hơn với chỉ số vượt trội.
-4. Nhân vật (Hero) phía trên tự động chiến đấu với quái vật và Boss theo từng đợt (Waves).
-5. Chỉ những trang bị được sắp xếp hợp lệ **bên trong Balo** mới cộng dồn chỉ số và hiệu ứng kích hoạt cho Hero.
+## 2. CHI TIẾT ĐỒ HỌA SPRITE PROCEDURAL TỪNG FRAME
+
+### 2.1. Nhân vật Hero (Chibi Knight Overgeared)
+- **Sprite cấu tạo:**
+  - Mũ giáp sắt sáng bóng có khe mắt phát sáng xanh ngọc bích, trên đỉnh mũ có chùm lông đỏ phất phơ theo chuyển động.
+  - Áo giáp thân nạm viền vàng, áo choàng đỏ bay phấp phới phía sau theo nhịp thở.
+  - Tay phải cầm thanh kiếm lớn (Greatsword), lưỡi kiếm kim loại ánh bạc có rãnh khắc cổ tự phát sáng.
+  - Khi có Khiên trong balo: Tay trái cầm thêm khiên phòng hộ.
+- **Hoạt ảnh Frame-by-Frame:**
+  - **Idle (Chờ):** Nhấp nhô thở theo chu kỳ sin (bobbing up/down), áo choàng đu đưa nhẹ nhàng.
+  - **Attack (Tung đòn):** Lùi nhẹ lấy đà 1 frame, sau đó chém bổ tới trước cực nhanh kèm vệt kiếm khí (sword arc trail) sáng lóa.
+  - **Hit / Hurt:** Nhấp nháy trắng (flash brightness 2.5), thụt lùi nhẹ 4px.
+
+### 2.2. Quái vật & Boss (Monsters & Bosses)
+- **Wave 1-2: Slime Quái Thạch:**
+  - Mắt tròn to ngây thơ, thân dạng thạch trong suốt có bọt khí nổi bên trong.
+  - Hoạt ảnh: Nhún nhảy co giãn (Squash & Stretch) 2 nhịp nhảy 1 lần. Khi bị chém bị nén dẹp rồi bật lại.
+- **Wave 3-4: Skeleton (Chiến Binh Bộ Xương):**
+  - Khung xương trắng ngà, mắt phát ánh lửa đỏ rực, tay cầm kiếm gỉ và khiên vỡ.
+  - Rung lắc khi bị trúng đòn, xương va vào nhau tạo tiếng lách cách.
+- **Wave 5: Orc Chieftain (Tiểu Boss):**
+  - Cơ bắp lực lưỡng màu xanh rêu, răng nanh chìa ra ngoài, đội mũ sừng thú, tay cầm búa tạ khổng lồ.
+  - Tấn công: Dộng búa xuống đất làm nứt sàn và rung chuyển màn hình.
+- **Wave 6-9: Hắc Pháp Sư & Quái Đá Golem:**
+  - Golem đá khổng lồ mắt phát sáng cam dung nham; Pháp sư bay lơ lửng tung cầu hắc ám.
+- **Wave 10: Dungeon Dragon (Đại Boss Long Tộc):**
+  - Rồng đỏ hung tợn, đôi cánh đập liên tục tạo gió bụi, đuôi gai ngoe nguẩy.
+  - Kỹ năng: Há miệng tích năng lượng rồi phun luồng lửa thiêu đốt toàn bộ đấu trường.
+
+### 2.3. Balo & Lưới Ô (Backpack Matrix)
+- Phong cách da thuộc cao cấp của thợ rèn:
+  - Khung viền túi da có đường chỉ may kép màu kem vàng.
+  - 4 góc đính kim loại mạ đồng khắc đinh tán hình bát giác.
+  - Các ô lưới có hiệu ứng đổ bóng chìm (inset shadow) tạo chiều sâu 3D như ngăn túi da thật.
+  - Khi rê đồ hợp lệ: Ô sáng viền ngọc lục bảo (Emerald Green) kèm hiệu ứng phát sáng nhẹ (soft pulse).
+  - Khi rê đồ lên món trùng (chuẩn bị merge): Ô chuyển sang viền vàng kim óng ánh, món bên dưới rung lắc phấn khích (anticipation wobble).
+
+### 2.4. Trang bị trong Balo (Overgeared Equipment Art)
+- **Kiếm (Sword - 1x2):**
+  - T1 Kiếm Sắt Gỉ: Mũi kiếm vát, lưỡi có vết mẻ.
+  - T2 Kiếm Hiệp Sĩ: Lưỡi thép xanh phản quang, chuôi nạm ngọc xanh.
+  - T3 Kiếm Thánh: Lưỡi kiếm tỏa hào quang vàng trắng, chuôi có cánh thiên thần.
+  - T4 Kiếm Hỏa Long (Dragon Slayer): Lửa bập bùng cháy dọc thân kiếm, khắc vảy rồng đỏ rực.
+- **Khiên (Shield - 1x2):**
+  - T1 Khiên Gỗ tròn viền sắt.
+  - T2 Khiên Sắt hoa văn đầu sư tử dập nổi.
+  - T3 Khiên Hộ Vệ Thần Thánh phát sáng viền tím vương giả.
+- **Áo Giáp (Armor - 2x2):**
+  - Áo giáp hiệp sĩ toàn thân: Cầu vai đúc nổi kim loại dày, khiên ngực bảo vệ tim, dây đai thắt lưng da.
+- **Ngọc Lửa (Fire Gem - 1x1):**
+  - Viên ruby đỏ hình thoi phát sáng rực rỡ, liên tục tỏa ra các hạt tro tàn bay lên.
+- **Bình Máu (Life Potion - 1x1):**
+  - Bình thủy tinh tròn cổ thắt nơ da, bên trong là chất lỏng màu đỏ thẫm có bọt khí sủi tăm liên tục.
 
 ---
 
-## 2. PHÂN BỔ MÀN HÌNH (SCREEN LAYOUT)
-- Tỷ lệ màn hình dọc: Chuẩn mobile (tương đương 9:16 hoặc responsive fit màn hình).
-- **Phần trên (Upper - 42% chiều cao): BATTLE ARENA**
-  - Background dungeon / sàn đấu cuộn nhẹ tạo cảm giác di chuyển.
-  - Hero (bên trái): Thanh HP, Level, hoạt ảnh đánh (slash fx), số liệu thống kê (ATK, DEF, Crit, Speed).
-  - Monster / Boss (bên phải): Thanh HP, tên quái vật, số đợt (Wave X / Y), hoạt ảnh trúng đòn, popup sát thương nhảy số.
-  - Bảng chỉ số tổng quan (Total Stats): Tổng hợp từ tất cả trang bị đang đặt trong Balo.
-- **Phần dưới (Lower - 58% chiều cao): BACKPACK & MERGE MANAGEMENT**
-  - **Grid Balo:** Lưới $4 \times 5$ ô vuông. Các ô hiển thị viền rõ ràng, có hiệu ứng highlight màu xanh (hợp lệ) hoặc màu đỏ (xung đột/ngoài lưới) khi kéo thả vật phẩm.
-  - **Khay hàng chờ (Stash Bar - 5 ô):** Nơi chứa các trang bị mới nhận được từ việc đánh quái hoặc mở hòm/mua shop. Đồ ở đây không cộng chỉ số cho Hero.
-  - **Khu vực điều khiển (Action Bar):** Nút "Mở rương đồ" (Rút đồ ngẫu nhiên bằng Gold kiếm được), Nút "Tự động sắp xếp" (Quick Sort/Auto-place), và Nút bán/hủy đồ (Trash area).
-
----
-
-## 3. CƠ CHẾ VẬT PHẨM & MERGE (ITEMS & EVOLUTION)
-### Danh mục vật phẩm cơ bản:
-1. **Kiếm sắt (Sword - Kích thước $1 \times 2$ dọc hoặc $1 \times 1$):**
-   - Tier 1: Rỉ sét (+5 ATK, Tốc đánh 1.0s)
-   - Tier 2: Kiếm hiệp sĩ (+12 ATK, +5% Crit)
-   - Tier 3: Kiếm thánh (+28 ATK, +12% Crit, chém lan)
-   - Tier 4: Kiếm rồng (+65 ATK, +20% Crit, đốt cháy kẻ địch)
-2. **Khiên chắn (Shield - Kích thước $1 \times 2$ hoặc $2 \times 2$):**
-   - Tier 1: Khiên gỗ (+30 HP, +2 Giáp)
-   - Tier 2: Khiên sắt (+80 HP, +6 Giáp)
-   - Tier 3: Khiên hộ vệ (+180 HP, +14 Giáp, phản đòn 10%)
-3. **Mũ giáp / Áo giáp (Armor - Kích thước $2 \times 2$):**
-   - Tăng lượng lớn HP và chỉ số phòng thủ giảm sát thương nhận vào.
-4. **Bình thuốc / Đá quý (Relic / Potion - Kích thước $1 \times 1$):**
-   - Ngọc Lửa: Tăng +20% sát thương cho vũ khí đặt ở ô liền kề.
-   - Ngọc Hồi Phục: Tự động hồi máu mỗi 3 giây cho Hero.
-   - Bình Tốc Độ: Giảm thời gian hồi chiêu của vũ khí gần nhất.
-
-### Logic Ghép (Merge Rule):
-- Kéo Item A (loại X, Tier N) thả đè lên Item B (loại X, Tier N).
-- Nếu hợp lệ: Item B biến mất, Item A nâng cấp lên (loại X, Tier N+1), phát hiệu ứng hạt (particles flash) và âm thanh nâng cấp vui tai.
-- Nếu khác loại hoặc khác Tier: Hoán đổi vị trí (Swap) hoặc đẩy ra ô trống gần nhất.
-
----
-
-## 4. CƠ CHẾ CHIẾN ĐẤU TỰ ĐỘNG (AUTO-COMBAT & PROGRESSION)
-- **Tốc độ đánh & Hồi chiêu (Cooldown Bar):** Mỗi vũ khí trong balo có thanh nạp hồi chiêu riêng. Khi đầy thanh, Hero tung đòn đánh tương ứng.
-- **Tính toán sát thương:**
-  `Sát thương thực nhận = Max(1, Sát thương Hero - Giáp Quái)`.
-  Có tỷ lệ chí mạng nhân 1.5 - 2.0 lần sát thương.
-- **Tiến trình:**
-  - Wave 1-4: Quái thường (Goblin, Slime, Bộ xương).
-  - Wave 5: Tiểu Boss (Orc Chieftain) máu dày.
-  - Wave 10: Đại Boss (Dungeon Dragon) có kỹ năng đặc biệt.
-  - Đánh bại mỗi quái cho Gold để mua đồ mới hoặc nâng cấp ô chứa balo.
-
----
-
-## 5. YÊU CẦU KỸ THUẬT BÀN GIAO CHO CLAUDE CODE
-1. **Toàn bộ source code:** Được đóng gói gọn gàng, tự chứa (self-contained) trong 1 file `index.html` tích hợp mã HTML, CSS và JavaScript hiện đại.
-2. **Hỗ trợ cảm ứng (Touch & Mouse):** Xử lý trơn tru cả sự kiện chuột (mousedown, mousemove, mouseup) trên PC và sự kiện chạm đa điểm (touchstart, touchmove, touchend) trên iOS Safari / Android Chrome.
-3. **Đồ họa & Âm thanh:**
-   - Vẽ đồ họa Procedural Canvas / Pixel Art sắc nét, có màu sắc rõ ràng theo cấp độ Tier.
-   - Tích hợp Web Audio API (âm thanh chém, tiếng keng khi merge, tiếng tiền rơi, nhạc nền retro synth nhẹ nhàng có nút bật/tắt).
-4. **Kiểm thử độc lập:** Chạy trực tiếp qua trình duyệt web không cần server phức tạp.
+## 3. HIỆU ỨNG TƯƠNG TÁC & COMBAT FEEL (JUICINESS)
+1. **Hit Stop (Frame Freeze):** Ngừng frame đấu trường 45ms khi Hero đánh chí mạng (CRIT) hoặc tiêu diệt Boss, làm đòn đánh có trọng lượng cực lớn.
+2. **Screen Shake:** Rung chấn màn hình (biên độ 6-12px) khi Boss ra đòn hoặc khi kiếm chém trúng.
+3. **Slash Arc & Spark Burst:** Mỗi nhát chém xuất hiện vệt kiếm khí bán nguyệt sáng rực (vệt chém mở góc 120 độ) kèm 10-15 hạt tia lửa kim loại bắn tung tóe.
+4. **Parabolic Damage Numbers:** Số sát thương bay vồng lên hình cầu ốc, số thường màu trắng/vàng, số Crit màu đỏ viền vàng cực đại to gấp 2 lần có chữ "CRIT!".
+5. **Coin Flying Particles:** Quái chết vỡ òa thành 5-8 đồng xu vàng bay cong vút về phía túi tiền góc trên, kèm chuỗi âm thanh "ting ting ting".
+6. **Merge Blacksmith Strike:** Thả ghép 2 món đồ:
+   - Màn hình chớp trắng 80ms.
+   - Hình ảnh chiếc búa thợ rèn gõ xuống đe rèn.
+   - Âm thanh vang tiếng "KENGGG!" sắc ngọt của kim loại được tôi luyện.
+   - Hạt sao kim tuyến nổ tung 360 độ xung quanh món đồ mới nâng cấp.
